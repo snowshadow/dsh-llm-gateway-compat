@@ -3,6 +3,8 @@
 English | [中文](README.zh.md)
 
 [![dshbase install-tested](https://dshbase.com/badges/dsh-llm-gateway-compat.svg)](https://dshbase.com/plugins/dsh-llm-gateway-compat/)
+[![npm](https://img.shields.io/npm/v/dsh-llm-gateway-compat?label=npm&color=1a7f37)](https://www.npmjs.com/package/dsh-llm-gateway-compat)
+[![dsh](https://img.shields.io/badge/dsh-%3E%3D%200.2.3--alpha.3-4D6BFE)](https://github.com/deepseek-ai/deepseek-harness/releases)
 
 A community bundle compatible with DeepSeek Harness (DSH) **0.2.3-alpha.3 or later**. It stops empty streamed tool-call identity from wiping the call, turns the two most common request 400s into an `llm-pi-ai` compat write plus one retry, and can own Chat Completions routes that default to `system` / `max_tokens`.
 
