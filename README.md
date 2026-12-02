@@ -4,11 +4,11 @@ English | [中文](README.zh.md)
 
 [![dshbase install-tested](https://dshbase.com/badges/dsh-llm-gateway-compat.svg)](https://dshbase.com/plugins/dsh-llm-gateway-compat/)
 
-A community bundle compatible with DeepSeek Harness (DSH) **0.2.1-alpha.2 or later**. It stops empty streamed tool-call identity from wiping the call, turns the two most common request 400s into an `llm-pi-ai` compat write plus one retry, and can own Chat Completions routes that default to `system` / `max_tokens`.
+A community bundle compatible with DeepSeek Harness (DSH) **0.2.3-alpha.3 or later**. It stops empty streamed tool-call identity from wiping the call, turns the two most common request 400s into an `llm-pi-ai` compat write plus one retry, and can own Chat Completions routes that default to `system` / `max_tokens`.
 
 This is **not** an official DeepSeek package. It is not endorsed by DeepSeek.
 
-0.5.0 follows the 0.2.1 configuration and message model. It will not load on 0.1.x.
+0.6.0 follows the 0.2.3 credential check. It will not load on 0.2.2 or earlier.
 
 ## What it does
 
@@ -95,7 +95,7 @@ Provider fields:
 
 ## Develop
 
-Typecheck and tests expect a sibling `deepseek-harness` checkout at `../deepseek-harness`, or `DSH_HARNESS`, at 0.2.1-alpha.2. `pnpm test` / `pnpm run build` link `@deepseek-ai/dsh-llm`, `cordis`, and `schemastery` to that checkout. The checkout must already be built (`lib/` present).
+Typecheck and tests expect a sibling `deepseek-harness` checkout at `../deepseek-harness`, or `DSH_HARNESS`, at 0.2.3-alpha.3. `pnpm test` / `pnpm run build` link `@deepseek-ai/dsh-llm`, `dsh-credentials`, `cordis`, and `schemastery` to that checkout. The checkout must already be built (`lib/` present).
 
 ```sh
 pnpm install

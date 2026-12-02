@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Point this plugin's @deepseek-ai packages at a sibling deepseek-harness
- * checkout so typecheck/tests see 0.2.1-alpha.2 APIs. `DSH_HARNESS` overrides
+ * checkout so typecheck/tests see 0.2.3-alpha.3 APIs. `DSH_HARNESS` overrides
  * the sibling path. No-op when that checkout is absent.
  */
 import { lstat, mkdir, rm, symlink } from 'node:fs/promises'
@@ -16,6 +16,7 @@ const links = {
   cordis: join(harness, 'vendor', 'cordis'),
   schemastery: join(harness, 'vendor', 'schemastery'),
   'dsh-llm': join(harness, 'packages', 'llm', 'llm'),
+  'dsh-credentials': join(harness, 'packages', 'credentials', 'credentials'),
 }
 
 try {

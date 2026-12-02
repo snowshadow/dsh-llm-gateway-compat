@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+Requires DeepSeek Harness 0.2.3-alpha.3 or later. `0.5.0` does not load on this release.
+
+- Validate API keys with `normalizeApiKey` from `@deepseek-ai/dsh-credentials`. `@deepseek-ai/dsh-llm` no longer exports `assertUsableApiKey`
+- Read an already-applied `llm-pi-ai` compat fix from the running fiber config (`effectiveConfig`)
+
 ## 0.5.0
 
 Requires DeepSeek Harness 0.2.1-alpha.2 or later.

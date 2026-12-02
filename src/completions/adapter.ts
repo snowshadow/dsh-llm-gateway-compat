@@ -1,16 +1,18 @@
 /**
  * Direct-fetch Chat Completions adapter for OpenAI-compatible gateways.
  */
+import { normalizeApiKey, type ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
 import {
-  assertUsableApiKey,
   attributionHeaders,
   contentHasImage,
   CONTEXT_WINDOW_EXCEEDED_CODE,
+  INVALID_CREDENTIAL_CODE,
   isContextWindowExceededError,
   isQuotaExceededError,
   LlmAdapter,
   LlmError,
   QUOTA_EXCEEDED_CODE,
+  type BuiltinLlmFailureCode,
   type GenerateOptions,
   type LlmModelInfo,
   type LlmProviderInfo,
@@ -36,7 +38,7 @@ export interface CompletionsAdapterOptions {
   resolveApiKey?: (profile: GatewayProviderProfile) => Promise<string>
 }
 
-function httpErrorCode(status: number, error?: WireError['error']): string {
+function httpErrorCode(status: number, error?: WireError['error']): BuiltinLlmFailureCode {
   if (status === 401 || status === 403) return 'AUTH'
   if (status === 413) return 'INVALID_REQUEST'
   const detail = [error?.code, error?.type, error?.message].filter(Boolean).join(' ')
@@ -47,7 +49,26 @@ function httpErrorCode(status: number, error?: WireError['error']): string {
     return 'INVALID_REQUEST'
   }
   if (status >= 500) return 'SERVER'
-  return `HTTP_${status}`
+  return `HTTP_${status}` as BuiltinLlmFailureCode
+}
+
+/**
+ * Trim a supplied key and reject one that cannot ride in an HTTP header.
+ * @param raw - the key from credentials or the environment.
+ * @param ref - credential reference named in the failure.
+ * @returns the trimmed key.
+ */
+export function requireApiKey(raw: string, ref: string): string {
+  const checked = normalizeApiKey(raw)
+  if (checked.ok) return checked.value
+  const defect: Record<ApiKeyRejection, string> = {
+    empty: `is blank; set ${ref} to the raw key (the web Models page writes it) or export it`,
+    illegalCharacters: `contains characters no HTTP header can carry; set ${ref} to the raw key alone (the web Models page writes it)`,
+  }
+  throw new LlmError(
+    `${PACKAGE_NAME}: the API key resolved from ${ref} ${defect[checked.reason]}`,
+    INVALID_CREDENTIAL_CODE,
+  )
 }
 
 function authHeaders(profile: GatewayProviderProfile, apiKey: string): Record<string, string> {
@@ -64,7 +85,7 @@ function envApiKey(profile: GatewayProviderProfile): string {
       'MISSING_CREDENTIAL',
     )
   }
-  return assertUsableApiKey(raw, PACKAGE_NAME, profile.apiKeyEnv)
+  return requireApiKey(raw, profile.apiKeyEnv)
 }
 
 function endpoint(baseURL: string): string {

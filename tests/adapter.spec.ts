@@ -76,6 +76,29 @@ describe('CompletionsAdapter', () => {
     })
   })
 
+  it('trims a padded key and rejects one that cannot ride in a header', async () => {
+    process.env.GW_KEY = '  sk-test  '
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect(new Headers(init?.headers).get('api-key')).toBe('sk-test')
+      return new Response(sseBody([
+        JSON.stringify({ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] }),
+        '[DONE]',
+      ]), { status: 200, headers: { 'content-type': 'text/event-stream' } })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const adapter = new CompletionsAdapter({ profiles: () => profiles })
+    await adapter.stream({ provider: 'gw', model: 'qwen', messages: [] }).next()
+    expect(fetchMock).toHaveBeenCalledOnce()
+
+    process.env.GW_KEY = 'sk-test\nbad'
+    const rejected = new CompletionsAdapter({ profiles: () => profiles })
+    await expect(rejected.stream({
+      provider: 'gw',
+      model: 'qwen',
+      messages: [],
+    }).next()).rejects.toMatchObject({ code: 'INVALID_CREDENTIAL' })
+  })
+
   it('fails with MISSING_CREDENTIAL when the env var is absent', async () => {
     const adapter = new CompletionsAdapter({ profiles: () => profiles })
     await expect(adapter.stream({

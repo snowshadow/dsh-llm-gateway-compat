@@ -97,7 +97,8 @@ const PI_AI_PACKAGE = '@deepseek-ai/dsh-llm-pi-ai'
 
 interface ProfileEntry {
   options: { id: string; name?: string }
-  fiber?: { config?: { providers?: unknown } }
+  /** Running config. `fiber.config` is raw input and can still hold an unevaluated expression. */
+  fiber?: { effectiveConfig?: { providers?: unknown } }
 }
 
 interface ConfigEditorLike {
@@ -119,7 +120,7 @@ function piAiEntry(editor: ConfigEditorLike): ProfileEntry | undefined {
 function piAiSection(ctx: Context): unknown {
   const editor = editorOf(ctx)
   const entry = editor === undefined ? undefined : piAiEntry(editor)
-  const providers = entry?.fiber?.config?.providers
+  const providers = entry?.fiber?.effectiveConfig?.providers
   if (providers === undefined) return undefined
   return { providers: readLive(providers) }
 }

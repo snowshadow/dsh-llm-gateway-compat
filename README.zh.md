@@ -4,11 +4,11 @@
 
 [![dshbase 实测可装](https://dshbase.com/badges/dsh-llm-gateway-compat.svg)](https://dshbase.com/zh/plugins/dsh-llm-gateway-compat/)
 
-兼容 DeepSeek Harness（DSH）**0.2.1-alpha.2 及以后**的社区 bundle。它阻止空串冲掉流式 tool-call 身份，把最常见的两种请求 400 写成官方 `llm-pi-ai` compat 并重试一次，还可以自己挂 Chat Completions 路由（默认 `system` / `max_tokens`）。
+兼容 DeepSeek Harness（DSH）**0.2.3-alpha.3 及以后**的社区 bundle。它阻止空串冲掉流式 tool-call 身份，把最常见的两种请求 400 写成官方 `llm-pi-ai` compat 并重试一次，还可以自己挂 Chat Completions 路由（默认 `system` / `max_tokens`）。
 
 这不是 DeepSeek 官方包，也未获 DeepSeek 背书。
 
-0.5.0 跟随 0.2.1 的配置和消息模型，无法在 0.1.x 上加载。
+0.6.0 跟随 0.2.3 的凭据检查，无法在 0.2.2 及更早版本上加载。
 
 ## 做什么
 
@@ -95,7 +95,7 @@ providers:
 
 ## 开发
 
-类型检查和测试需要旁边有一份已构建的 `deepseek-harness` checkout（`../deepseek-harness` 或 `DSH_HARNESS`，0.2.1-alpha.2）。`pnpm test` / `pnpm run build` 会把 `@deepseek-ai/dsh-llm`、`cordis`、`schemastery` 链到那份 checkout。
+类型检查和测试需要旁边有一份已构建的 `deepseek-harness` checkout（`../deepseek-harness` 或 `DSH_HARNESS`，0.2.3-alpha.3）。`pnpm test` / `pnpm run build` 会把 `@deepseek-ai/dsh-llm`、`dsh-credentials`、`cordis`、`schemastery` 链到那份 checkout。
 
 ```sh
 pnpm install

@@ -2,8 +2,8 @@
  * Register (and atomically replace) Chat Completions routes from live config.
  */
 import type { Context } from '@deepseek-ai/cordis'
-import { assertUsableApiKey, LlmError, type AdapterRegistrationHandle, type DirectoryRegistrationHandle } from '@deepseek-ai/dsh-llm'
-import { PACKAGE_NAME } from './adapter.js'
+import { LlmError, type AdapterRegistrationHandle, type DirectoryRegistrationHandle } from '@deepseek-ai/dsh-llm'
+import { PACKAGE_NAME, requireApiKey } from './adapter.js'
 import { SETTINGS_NS } from '../namespace.js'
 import { CompletionsAdapter } from './adapter.js'
 import { resolveProfiles } from './profile.js'
@@ -22,7 +22,7 @@ async function readApiKey(ctx: Context, apiKeyEnv: string): Promise<string> {
   const credentials = ctx.get('credentials') as CredentialLookup | undefined
   if (credentials !== undefined) {
     const hit = await credentials.resolve(apiKeyEnv)
-    if (hit !== undefined) return assertUsableApiKey(hit.value, PACKAGE_NAME, apiKeyEnv)
+    if (hit !== undefined) return requireApiKey(hit.value, apiKeyEnv)
   }
   const raw = process.env[apiKeyEnv]
   if (raw === undefined) {
@@ -31,7 +31,7 @@ async function readApiKey(ctx: Context, apiKeyEnv: string): Promise<string> {
       'MISSING_CREDENTIAL',
     )
   }
-  return assertUsableApiKey(raw, PACKAGE_NAME, apiKeyEnv)
+  return requireApiKey(raw, apiKeyEnv)
 }
 
 /**

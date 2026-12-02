@@ -69,4 +69,47 @@ describe('llm-gateway-compat plugin', () => {
     const chunks = await drain(ctx, 'gw')
     expect(chunks[3]).toEqual(overwriteScript[3])
   })
+
+  it('reads llm-pi-ai compat from the running fiber config', async () => {
+    const ctx = new Context()
+    await ctx.plugin(LlmRuntime)
+    const edits: Record<string, unknown>[] = []
+    ctx.provide('agents', {})
+    ctx.provide('configEditor', {
+      entries: () => [{
+        options: { id: 'llm-pi-ai', name: '@deepseek-ai/dsh-llm-pi-ai' },
+        fiber: {
+          config: { providers: { gw: { compat: { supportsDeveloperRole: false } } } },
+          effectiveConfig: {
+            providers: { get: () => ({ gw: { baseURL: 'https://gw.example' } }) },
+          },
+        },
+      }],
+      edit: async (_entry: unknown, change: (current: Record<string, unknown>, inherited: Record<string, unknown>) => Record<string, unknown>) => {
+        edits.push(change({ providers: { gw: { baseURL: 'https://gw.example' } } }, {}))
+      },
+    })
+    await ctx.plugin(plugin)
+
+    let delegated = false
+    const action = await ctx.waterfall('agent/request-error', {
+      agent: { inject() {} },
+      provider: 'gw',
+      failure: { message: 'unsupported developer role', code: 'INVALID_REQUEST' },
+    }, async () => {
+      delegated = true
+      return undefined
+    })
+
+    expect(delegated).toBe(false)
+    expect(action).toEqual({ kind: 'retry' })
+    expect(edits).toEqual([{
+      providers: {
+        gw: {
+          baseURL: 'https://gw.example',
+          compat: { supportsDeveloperRole: false },
+        },
+      },
+    }])
+  })
 })
